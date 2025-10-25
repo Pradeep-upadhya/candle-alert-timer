@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>Candle Alert Timer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 100%;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 28px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 25px;
+        line-height: 1.5;
+      }
+
+      .helper-text {
+        font-size: 12px;
+        color: #888;
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+
+      .info-section {
+        margin-bottom: 25px;
+        margin-top: 25px;
+      }
+
+      .info-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f0f4ff;
+        padding: 12px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.2s;
+      }
+
+      .info-toggle:hover {
+        background: #e6edff;
+      }
+
+      .info-toggle-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #667eea;
+        font-size: 14px;
+      }
+
+      .info-icon {
+        font-size: 18px;
+      }
+
+      .chevron {
+        transition: transform 0.3s;
+        color: #667eea;
+        font-size: 16px;
+      }
+
+      .chevron.open {
+        transform: rotate(180deg);
+      }
+
+      .info-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+      }
+
+      .info-content.open {
+        max-height: 500px;
+      }
+
+      .info-details {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 0 0 8px 8px;
+        margin-top: 5px;
+      }
+
+      .info-details h3 {
+        font-size: 13px;
+        color: #667eea;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .info-details ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .info-details li {
+        font-size: 13px;
+        color: #555;
+        margin-bottom: 8px;
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.5;
+      }
+
+      .info-details li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #667eea;
+        font-weight: bold;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      select,
+      input[type="number"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+        min-height: 48px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+
+      select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 36px;
+      }
+
+      select:focus,
+      input[type="number"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin: 30px 0;
+      }
+
+      button {
+        flex: 1;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        min-height: 48px;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      #startBtn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      #startBtn:hover {
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      #startBtn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      #stopBtn {
+        background: #ff6b6b;
+        color: white;
+      }
+
+      #stopBtn:hover {
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+      }
+
+      #stopBtn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .display-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 20px;
+      }
+
+      .display-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .display-item:last-child {
+        border-bottom: none;
+      }
+
+      .display-label {
+        color: #666;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .display-value {
+        color: #333;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .countdown {
+        color: #667eea;
+      }
+
+      .alert-active {
+        animation: blink 0.5s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .container {
+          max-width: 600px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 30px;
+          max-width: 100%;
+        }
+
+        h1 {
+          font-size: 26px;
+          margin-bottom: 10px;
+        }
+
+        .subtitle {
+          font-size: 13px;
+          margin-bottom: 22px;
+        }
+
+        .display-value {
+          font-size: 16px;
+        }
+
+        button {
+          padding: 16px;
+          font-size: 15px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+
+        .container {
+          padding: 20px;
+          border-radius: 15px;
+        }
+
+        h1 {
+          font-size: 22px;
+          margin-bottom: 8px;
+        }
+
+        .subtitle {
+          font-size: 13px;
+          margin-bottom: 20px;
+        }
+
+        .info-toggle {
+          padding: 10px 12px;
+        }
+
+        .info-toggle-text {
+          font-size: 13px;
+        }
+
+        .info-details h3 {
+          font-size: 12px;
+        }
+
+        .info-details li {
+          font-size: 12px;
+        }
+
+        .helper-text {
+          font-size: 11px;
+        }
+
+        .input-group {
+          margin-bottom: 15px;
+        }
+
+        label {
+          font-size: 13px;
+          margin-bottom: 6px;
+        }
+
+        select,
+        input[type="number"] {
+          padding: 14px;
+          font-size: 15px;
+        }
+
+        .button-group {
+          flex-direction: column;
+          margin: 20px 0;
+        }
+
+        button {
+          padding: 16px;
+          font-size: 15px;
+          width: 100%;
+        }
+
+        #stopAlarmBtn {
+          padding: 16px !important;
+          font-size: 15px !important;
+        }
+
+        .display-section {
+          padding: 20px;
+        }
+
+        .display-item {
+          padding: 10px 0;
+        }
+
+        .display-label {
+          font-size: 13px;
+        }
+
+        .display-value {
+          font-size: 16px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .container {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 20px;
+        }
+
+        .subtitle {
+          font-size: 12px;
+        }
+
+        .info-details li {
+          font-size: 11px;
+        }
+
+        select,
+        input[type="number"],
+        button {
+          font-size: 14px;
+        }
+
+        .display-value {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Candle Alert Timer</h1>
+      <p class="subtitle">Get notified before each trading candle closes</p>
+
+      <div class="input-group">
+        <label for="interval">Candle Interval (minutes)</label>
+        <select id="interval">
+          <option value="1">1 Minute</option>
+          <option value="3">3 Minutes</option>
+          <option
+            value="5"
+            selected
+          >
+            5 Minutes
+          </option>
+          <option value="10">10 Minutes</option>
+          <option value="15">15 Minutes</option>
+          <option value="30">30 Minutes</option>
+        </select>
+        <div class="helper-text">Choose your trading timeframe interval</div>
+      </div>
+
+      <div class="input-group">
+        <label for="alertSeconds">Alert Before (seconds)</label>
+        <input
+          type="number"
+          id="alertSeconds"
+          value="10"
+          min="1"
+          max="300"
+        />
+        <div class="helper-text">How many seconds before candle closes to start the alarm</div>
+      </div>
+
+      <div class="button-group">
+        <button id="startBtn">Start Alerts</button>
+        <button
+          id="stopBtn"
+          disabled
+        >
+          Stop Alerts
+        </button>
+      </div>
+
+      <button
+        id="stopAlarmBtn"
+        style="
+          display: none;
+          width: 100%;
+          padding: 14px;
+          border: none;
+          border-radius: 8px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          background: #ff6b6b;
+          color: white;
+          margin-bottom: 20px;
+          transition: transform 0.2s, box-shadow 0.2s;
+        "
+        onmouseover="this.style.boxShadow='0 5px 15px rgba(255, 107, 107, 0.4)'"
+        onmouseout="this.style.boxShadow='none'"
+      >
+        🔕 Stop Alarm Sound
+      </button>
+
+      <div class="display-section">
+        <div class="display-item">
+          <span class="display-label">Current Time</span>
+          <span
+            class="display-value"
+            id="currentTime"
+          >
+            --:--:--
+          </span>
+        </div>
+        <div class="display-item">
+          <span class="display-label">Next Candle</span>
+          <span
+            class="display-value"
+            id="nextCandle"
+          >
+            --:--:--
+          </span>
+        </div>
+        <div class="display-item">
+          <span class="display-label">Alert In</span>
+          <span
+            class="display-value countdown"
+            id="countdown"
+          >
+            --:--:--
+          </span>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div
+          class="info-toggle"
+          onclick="toggleInfo()"
+        >
+          <div class="info-toggle-text">
+            <span class="info-icon">ℹ️</span>
+            <span>How it works</span>
+          </div>
+          <span
+            class="chevron"
+            id="chevron"
+          >
+            ▼
+          </span>
+        </div>
+        <div
+          class="info-content"
+          id="infoContent"
+        >
+          <div class="info-details">
+            <h3>Key Features:</h3>
+            <ul>
+              <li>Synced with your local time</li>
+              <li>Calculates next candle based on your selected interval</li>
+              <li>Continuous beep alarm before candle closes</li>
+              <li>Works even when browser tab is in background</li>
+              <li>Stop alarm manually or wait for candle time</li>
+              <li>Settings saved automatically in your browser</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let timerInterval = null;
+      let nextCandleTime = null;
+      let alertTime = null;
+      let isRunning = false;
+      let hasAlerted = false;
+      let alarmInterval = null;
+      let isAlarmActive = false;
+      let scheduledBeeps = [];
+
+      const intervalSelect = document.getElementById("interval");
+      const alertSecondsInput = document.getElementById("alertSeconds");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const currentTimeEl = document.getElementById("currentTime");
+      const nextCandleEl = document.getElementById("nextCandle");
+      const countdownEl = document.getElementById("countdown");
+
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+      function loadSettings() {
+        const savedInterval = localStorage.getItem("candleInterval");
+        const savedSeconds = localStorage.getItem("alertSeconds");
+
+        if (savedInterval) {
+          intervalSelect.value = savedInterval;
+        }
+        if (savedSeconds) {
+          alertSecondsInput.value = savedSeconds;
+        }
+      }
+
+      function saveSettings() {
+        localStorage.setItem("candleInterval", intervalSelect.value);
+        localStorage.setItem("alertSeconds", alertSecondsInput.value);
+      }
+
+      function calculateNextCandle(intervalMinutes) {
+        const now = new Date();
+        const marketOpen = new Date();
+        marketOpen.setHours(9, 15, 0, 0);
+
+        if (now < marketOpen) {
+          const nextCandle = new Date(marketOpen);
+          nextCandle.setMinutes(marketOpen.getMinutes() + intervalMinutes);
+          return nextCandle;
+        }
+
+        const minutesSinceOpen = (now - marketOpen) / (1000 * 60);
+
+        if (minutesSinceOpen < 0) {
+          marketOpen.setDate(marketOpen.getDate() + 1);
+        }
+
+        const intervalsElapsed = Math.floor(minutesSinceOpen / intervalMinutes);
+        const nextIntervalMinutes = (intervalsElapsed + 1) * intervalMinutes;
+
+        const nextCandle = new Date(marketOpen);
+        nextCandle.setMinutes(marketOpen.getMinutes() + nextIntervalMinutes);
+
+        return nextCandle;
+      }
+
+      function formatTime(date) {
+        return date.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        });
+      }
+
+      function formatCountdown(seconds) {
+        if (seconds < 0) {
+          return "00:00:00";
+        }
+
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function playBeepAt(startTime) {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = 800;
+        oscillator.type = "sine";
+
+        gainNode.gain.setValueAtTime(0.3, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.5);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.5);
+
+        return oscillator;
+      }
+
+      function startAlarm() {
+        if (isAlarmActive) {
+          return;
+        }
+
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+
+        isAlarmActive = true;
+        const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+        if (stopAlarmBtn) {
+          stopAlarmBtn.style.display = "inline-block";
+        }
+
+        const currentTime = audioContext.currentTime;
+        scheduledBeeps = [];
+
+        for (let i = 0; i < 300; i++) {
+          const beepTime = currentTime + i;
+          const oscillator = playBeepAt(beepTime);
+          if (oscillator) {
+            scheduledBeeps.push(oscillator);
+          }
+        }
+
+        alarmInterval = setInterval(() => {
+          if (!isAlarmActive) {
+            return;
+          }
+
+          const remainingBeeps = scheduledBeeps.length;
+          if (remainingBeeps < 60) {
+            const currentTime = audioContext.currentTime;
+            for (let i = 0; i < 240; i++) {
+              const beepTime = currentTime + i;
+              const oscillator = playBeepAt(beepTime);
+              if (oscillator) {
+                scheduledBeeps.push(oscillator);
+              }
+            }
+          }
+        }, 5000);
+      }
+
+      function stopAlarm() {
+        if (alarmInterval) {
+          clearInterval(alarmInterval);
+          alarmInterval = null;
+        }
+
+        scheduledBeeps.forEach((oscillator) => {
+          try {
+            oscillator.stop();
+          } catch (e) {}
+        });
+        scheduledBeeps = [];
+
+        isAlarmActive = false;
+
+        const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+        if (stopAlarmBtn) {
+          stopAlarmBtn.style.display = "none";
+        }
+      }
+
+      function updateDisplay() {
+        const now = new Date();
+        currentTimeEl.textContent = formatTime(now);
+
+        if (!nextCandleTime) {
+          return;
+        }
+
+        nextCandleEl.textContent = formatTime(nextCandleTime);
+
+        const timeUntilAlert = Math.floor((alertTime - now) / 1000);
+        countdownEl.textContent = formatCountdown(timeUntilAlert);
+
+        if (now >= alertTime && !hasAlerted) {
+          hasAlerted = true;
+
+          startAlarm();
+
+          countdownEl.classList.add("alert-active");
+        }
+
+        if (now >= nextCandleTime) {
+          stopAlarm();
+          countdownEl.classList.remove("alert-active");
+
+          const intervalMinutes = parseInt(intervalSelect.value);
+          nextCandleTime = calculateNextCandle(intervalMinutes);
+          const alertSeconds = parseInt(alertSecondsInput.value);
+          alertTime = new Date(nextCandleTime - alertSeconds * 1000);
+          hasAlerted = false;
+        }
+      }
+
+      function startAlerts() {
+        saveSettings();
+
+        const intervalMinutes = parseInt(intervalSelect.value);
+        const alertSeconds = parseInt(alertSecondsInput.value);
+
+        nextCandleTime = calculateNextCandle(intervalMinutes);
+        alertTime = new Date(nextCandleTime - alertSeconds * 1000);
+        hasAlerted = false;
+
+        isRunning = true;
+        timerInterval = setInterval(updateDisplay, 100);
+
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        intervalSelect.disabled = true;
+        alertSecondsInput.disabled = true;
+
+        updateDisplay();
+      }
+
+      function stopAlerts() {
+        isRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        nextCandleTime = null;
+        alertTime = null;
+        hasAlerted = false;
+
+        stopAlarm();
+
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        intervalSelect.disabled = false;
+        alertSecondsInput.disabled = false;
+        nextCandleEl.textContent = "--:--:--";
+        countdownEl.textContent = "--:--:--";
+        countdownEl.classList.remove("alert-active");
+      }
+
+      function initCurrentTime() {
+        currentTimeEl.textContent = formatTime(new Date());
+        setInterval(() => {
+          if (!isRunning) {
+            currentTimeEl.textContent = formatTime(new Date());
+          }
+        }, 1000);
+      }
+
+      startBtn.addEventListener("click", startAlerts);
+      stopBtn.addEventListener("click", stopAlerts);
+      document.getElementById("stopAlarmBtn").addEventListener("click", stopAlarm);
+
+      intervalSelect.addEventListener("change", saveSettings);
+      alertSecondsInput.addEventListener("change", saveSettings);
+
+      loadSettings();
+      initCurrentTime();
+
+      function toggleInfo() {
+        const content = document.getElementById("infoContent");
+        const chevron = document.getElementById("chevron");
+        content.classList.toggle("open");
+        chevron.classList.toggle("open");
+      }
+    </script>
+  </body>
+</html>
